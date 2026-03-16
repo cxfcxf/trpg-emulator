@@ -36,7 +36,7 @@ A browser-based TTRPG session emulator. Upload an adventure module PDF, and the 
 
 1. User uploads a PDF via file picker.
 2. `pdf.js` extracts text page by page, preserving page numbers as metadata.
-3. Text is split into chunks (~500 tokens each) with ~50-token overlap to avoid cutting mid-sentence.
+3. Text is split into chunks (~2000 characters each, roughly ~500 tokens) with ~200-character overlap to avoid cutting mid-sentence. Character count is used as a proxy for tokens — no tokenizer needed client-side.
 4. Each chunk gets metadata: `{ pageNumber, chunkIndex, sectionHeading }`. Section headings detected heuristically (large font / bold / all-caps lines).
 
 ### Embedding & Storage
@@ -44,11 +44,11 @@ A browser-based TTRPG session emulator. Upload an adventure module PDF, and the 
 - Chunks embedded via the configured LLM provider's embedding API (e.g., Gemini `text-embedding-004`).
 - Stored in IndexedDB: one object store for chunks (text + metadata), one for vectors.
 - Cosine similarity search at query time. Top-k retrieval (k=3–5 chunks) per DM query.
-- No external vector DB — all in-browser.
+- No external vector DB — all in-browser. Brute-force scan over all vectors is acceptable for expected module sizes (up to ~1000 chunks for a 300-page module). For typical modules (50–100 pages, 200–400 chunks), this takes <10ms in modern browsers.
 
 ### Character Extraction
 
-- After chunking, a one-shot LLM call scans the first ~10 pages for pre-made characters.
+- After chunking, an LLM call scans all chunks for pre-made characters. Chunks are batched into groups of ~10 pages worth of content per call to keep prompt size manageable. If no characters are found, the system auto-generates a party appropriate to the detected game system.
 - Prompt: "Extract any pre-generated player characters from this text. Return JSON with name, class/role, stats, backstory, or empty array if none found."
 - Extracted characters stored in the module's metadata in IndexedDB.
 
@@ -71,6 +71,28 @@ interface Chunk {
   pageNumber: number
   chunkIndex: number
   sectionHeading: string | null
+}
+
+// Character as extracted from the module or created by the user (template)
+interface Character {
+  name: string
+  role: string                  // system-agnostic: "Fighter", "Investigator", "Scoundrel", etc.
+  stats: Record<string, number>
+  backstory: string
+  personality?: string
+  rawText?: string              // original text from module, for reference
+}
+
+// CharacterState is created from a Character at session start, adding runtime fields.
+// See Game State section for full definition.
+
+interface ChatMessage {
+  id: string
+  role: 'dm' | 'player' | 'human' | 'system'  // who sent it
+  characterName?: string
+  content: string
+  rollResult?: RollResult       // if this message includes a dice roll
+  timestamp: number
 }
 ```
 
@@ -100,10 +122,23 @@ interface AgentContext {
   interface DmResponse {
     narration: string
     rollRequests?: RollRequest[]
-    stateUpdates?: Partial<GameState>
+    stateUpdates?: GameStateUpdate[]
   }
+
+  // Explicit update operations instead of partial merge
+  type GameStateUpdate =
+    | { type: 'setLocation'; location: string }
+    | { type: 'setPhase'; phase: GameState['phase'] }
+    | { type: 'updateCharacter'; characterId: string; changes: Partial<CharacterState> }
+    | { type: 'addNpc'; npc: NpcRecord }
+    | { type: 'updateNpc'; name: string; changes: Partial<NpcRecord> }
+    | { type: 'setPlotFlag'; flag: string; value: boolean }
+    | { type: 'setCombatState'; combatState: GameState['combatState'] }
+    | { type: 'clearCombatState' }
   ```
-- Game engine parses this: narration → chat, rolls → dice engine, state updates → game state.
+- Game engine applies updates sequentially: narration → chat, rolls → dice engine, state updates → game state. Each update operation targets a specific part of the state, avoiding ambiguous deep merges.
+- **Structured output enforcement:** DM prompts include the JSON schema and an explicit instruction to respond only in that format. If the response isn't valid JSON, retry once with a nudge (see Error Handling). LLM providers that support structured output mode (Gemini, OpenAI) should use it.
+- **Invalid state updates:** If a `GameStateUpdate` references a non-existent entity (unknown `characterId`, NPC name not found), the update is silently skipped and logged to the browser console. The game continues — the DM will self-correct on the next turn when it sees the unchanged state.
 
 ### Player Agents
 
@@ -127,12 +162,22 @@ interface AgentContext {
 5. **Intervention:** At any point, click an AI player's name to pause and override their next action.
 6. DM resolves the round, updates state, loops.
 
+### Error Handling
+
+LLM calls can fail (rate limits, network errors, malformed JSON). Strategy:
+- **Retry with backoff:** Up to 3 retries with exponential backoff (1s, 2s, 4s) for transient errors (429, 500, network).
+- **JSON parse failures:** If the LLM returns invalid JSON, retry once with a "please respond in valid JSON" nudge appended to the prompt.
+- **UI feedback:** Show a non-blocking toast ("Retrying DM response..."). If all retries fail, pause the game and show an error with a "Retry" button.
+- **Player agent failures:** If one AI player fails, skip their turn with a "(Thorin hesitates)" message and continue. The game shouldn't halt for a single player agent failure.
+
 ### Context Window Management
 
 - Sliding window of ~20 recent messages keeps prompt size bounded.
-- Every 20 messages, an LLM call compresses older messages into a 2–3 sentence summary prepended to history.
-- DM context per turn: ~2,500 tokens (RAG) + ~500 tokens (game state) + ~3,000 tokens (history).
+- **Compression trigger:** Before each DM turn, if message count exceeds 20, the oldest messages beyond the window are compressed into a 2–3 sentence summary via an LLM call. The summary is appended to `gameState.historySummaries`.
+- **Prompt construction:** Agent prompts include `historySummaries` (joined as a paragraph) before `recentHistory`, giving agents both long-term context and recent detail.
+- DM context per turn: ~2,500 tokens (RAG) + ~500 tokens (game state) + ~3,000 tokens (history + summaries).
 - Player agents get less context (no RAG chunks) — cheap and fast calls.
+- Agent calls within a round are sequential (DM first, then players in order) to avoid race conditions on game state.
 
 ## Dice Engine
 
@@ -200,19 +245,16 @@ interface NpcRecord {
   lastInteractionSummary: string
 }
 
-interface CharacterState {
+// Created from a Character at session start. Inherits all Character fields
+// and adds runtime game state.
+interface CharacterState extends Character {
   id: string
-  name: string
-  class: string
   hp: number
   maxHp: number
   ac: number
-  stats: Record<string, number>
   conditions: string[]
   inventory: string[]
-  backstory: string
   isHuman: boolean
-  personality?: string      // AI players only
 }
 ```
 
@@ -269,7 +311,10 @@ Two-column layout:
 1. File picker for PDF.
 2. Progress indicator (parsing → chunking → embedding).
 3. LLM detects game system, extracts pre-made characters.
-4. Character selection: pick yours from available, or create custom. Remaining slots filled by AI.
+4. Character selection screen:
+   - If pre-made characters found: displayed as cards. Click one to claim as yours, remaining assigned to AI.
+   - "Create Custom" option: simple form with name, role, key stats (system-appropriate, detected from module), and a backstory text field. An "Auto-fill" button uses the LLM to generate stats/backstory based on name and role.
+   - If no pre-made characters: all 4 characters are generated by the LLM for the detected system. You can edit yours before starting.
 5. Name the save → enter game session.
 
 **Settings:**
@@ -284,11 +329,22 @@ Configurable provider with a common interface:
 ```typescript
 interface LlmProvider {
   chat(messages: Message[], options?: ChatOptions): Promise<string>
-  embed(text: string): Promise<Float32Array>
+  supportsEmbedding: boolean
+  embed?(texts: string[]): Promise<Float32Array[]>  // batch embedding
+}
+
+interface ChatOptions {
+  temperature?: number        // default 0.7 for narration, 0.3 for structured output
+  maxTokens?: number
+  jsonMode?: boolean          // use provider's structured output mode if available
 }
 ```
 
-Implementations for Gemini, Claude, and OpenAI. Default: Gemini 2.5 Flash (cheap, fast, good for multi-agent). Provider and API key configured in settings, stored in `localStorage`.
+**Provider capabilities:** Not all providers offer embeddings. Claude has no embedding API. The system supports split configuration:
+- **Chat provider:** Any supported provider (Gemini, Claude, OpenAI) — used for DM/player agents.
+- **Embedding provider:** Must support embeddings (Gemini or OpenAI) — used during module ingestion only.
+
+Default: Gemini 2.5 Flash for chat, Gemini `text-embedding-004` for embeddings. Provider and API keys configured in settings, stored in `localStorage`. Batch embedding calls use concurrency of 5 to avoid rate limits while keeping ingestion fast.
 
 ## Key Dependencies
 
