@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
 import { SaveManager } from '../persistence'
-import type { SaveSlot, GameState } from '../../types'
+import type { GameState } from '../../types'
 
 const mockGameState: GameState = {
   sessionId: 's1',

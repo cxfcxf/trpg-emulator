@@ -1,5 +1,5 @@
 // src/dice/__tests__/roller.test.ts
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { rollDice } from '../roller'
 import type { ParsedDice } from '../parser'
 

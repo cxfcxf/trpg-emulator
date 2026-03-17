@@ -1,7 +1,7 @@
 // src/state/__tests__/game-state.test.ts
 import { describe, it, expect, beforeEach } from 'vitest'
 import { createInitialGameState, applyUpdates } from '../game-state'
-import type { CharacterState, GameState, GameStateUpdate } from '../../types'
+import type { CharacterState, GameState } from '../../types'
 
 const mockCharacter: CharacterState = {
   id: 'char-1',

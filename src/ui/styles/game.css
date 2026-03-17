@@ -1,0 +1,68 @@
+.game-layout { display: grid; grid-template-columns: 1fr 280px; grid-template-rows: 1fr auto; height: 100vh; }
+.game-main { overflow: hidden; border-right: 1px solid #222; }
+.narrative-panel { display: flex; flex-direction: column; height: 100%; }
+.narrative-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+.chat-bubble { margin-bottom: 16px; padding: 12px; border-left: 3px solid #888; border-radius: 0 4px 4px 0; background: rgba(255,255,255,0.03); }
+.chat-sender { font-size: 11px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.chat-content { font-size: 14px; line-height: 1.6; }
+.dice-roll-display { margin-bottom: 16px; padding: 10px; background: rgba(241,196,15,0.06); border-radius: 4px; text-align: center; }
+.dice-label { color: #888; font-size: 13px; }
+.dice-total { font-size: 18px; font-weight: bold; color: #f1c40f; margin: 0 6px; }
+.dice-breakdown { color: #666; font-size: 12px; }
+.player-input { padding: 12px 16px; border-top: 1px solid #222; }
+.player-input-active { border: 2px solid #2ecc71; border-radius: 8px; margin: 8px; background: rgba(46,204,113,0.05); }
+.your-turn-label { font-size: 11px; color: #2ecc71; margin-bottom: 8px; text-transform: uppercase; }
+.input-row { display: flex; gap: 8px; }
+.player-text-input { flex: 1; background: #1a1a2e; border: 1px solid #333; border-radius: 4px; padding: 10px; color: #e0e0e0; font-size: 14px; }
+.send-btn { padding: 10px 16px; background: #2ecc71; color: #000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+.send-btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+.processing-indicator { text-align: center; color: #888; padding: 12px; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+.sidebar { padding: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 12px; overflow-y: auto; }
+.panel-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.party-card { padding: 8px; border: 1px solid #333; border-left: 3px solid; border-radius: 4px; margin-bottom: 6px; cursor: pointer; }
+.party-card-human { border-color: rgba(241,196,15,0.3); background: rgba(241,196,15,0.05); }
+.party-card-header { display: flex; justify-content: space-between; }
+.party-card-info { color: #888; font-size: 11px; }
+.party-hp { color: #2ecc71; }
+.party-hp-low { color: #e74c3c; }
+.location-panel { padding: 8px; background: rgba(255,255,255,0.03); border-radius: 4px; }
+.location-name { color: #e0e0e0; }
+.dice-tray { }
+.dice-tray-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.dice-quick-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.dice-btn { padding: 6px 10px; background: #2a2a3e; border: none; border-radius: 4px; color: #e0e0e0; cursor: pointer; font-size: 11px; }
+.dice-btn:hover { background: #3a3a4e; }
+.dice-btn-primary { background: #f1c40f; color: #000; font-weight: bold; }
+.dice-input-form { margin-bottom: 8px; }
+.dice-input { padding: 6px; background: #1a1a2e; border: 1px solid #333; border-radius: 4px; color: #e0e0e0; font-size: 11px; width: 100%; }
+.dice-recent { font-size: 11px; }
+.dice-recent-label { color: #666; margin-bottom: 4px; }
+.dice-recent-item { color: #999; }
+.intervene-btn { margin-top: auto; padding: 8px; background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); border-radius: 4px; color: #e74c3c; font-weight: bold; cursor: pointer; text-align: center; }
+.intervene-subtitle { display: block; color: #888; font-size: 10px; font-weight: normal; }
+.game-bottom-bar { grid-column: 1 / -1; padding: 8px 16px; border-top: 1px solid #222; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #666; }
+.exit-btn { background: none; border: 1px solid #444; color: #888; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+.save-list { display: flex; flex-direction: column; gap: 8px; }
+.save-card { padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid #333; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+.save-card:hover { border-color: #2ecc71; }
+.save-name { font-weight: bold; flex: 1; }
+.save-info { color: #888; font-size: 12px; }
+.save-date { color: #666; font-size: 11px; }
+.save-delete { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 12px; }
+.upload-zone { text-align: center; padding: 3rem; border: 2px dashed #333; border-radius: 8px; }
+.ingestion-progress { text-align: center; padding: 2rem; }
+.progress-stage { color: #2ecc71; text-transform: capitalize; margin-bottom: 12px; }
+.progress-bar { height: 4px; background: #222; border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: #2ecc71; transition: width 0.3s; }
+.character-select { padding: 1rem 0; }
+.character-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+.character-card { padding: 16px; border: 2px solid #333; border-radius: 8px; cursor: pointer; }
+.character-card:hover { border-color: #888; }
+.character-card-selected { border-color: #2ecc71; background: rgba(46,204,113,0.05); }
+.character-role { color: #888; font-size: 13px; }
+.character-backstory { font-size: 13px; color: #aaa; margin-top: 8px; }
+.character-personality { font-size: 12px; color: #f1c40f; margin-top: 4px; }
+.start-btn { padding: 12px 32px; background: #2ecc71; color: #000; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+.start-btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+.name-input { margin-bottom: 1rem; font-size: 1.1rem; padding: 12px; }

@@ -4,6 +4,7 @@ import { extractTextFromPdf } from '../pdf-parser'
 
 // Mock pdfjs-dist since we can't load real PDFs in unit tests
 vi.mock('pdfjs-dist', () => ({
+  GlobalWorkerOptions: { workerSrc: '' },
   getDocument: vi.fn().mockReturnValue({
     promise: Promise.resolve({
       numPages: 2,

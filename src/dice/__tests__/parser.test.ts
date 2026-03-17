@@ -1,6 +1,6 @@
 // src/dice/__tests__/parser.test.ts
 import { describe, it, expect } from 'vitest'
-import { parseDiceExpression, DiceGroup } from '../parser'
+import { parseDiceExpression } from '../parser'
 
 describe('parseDiceExpression', () => {
   it('parses simple die: d20', () => {

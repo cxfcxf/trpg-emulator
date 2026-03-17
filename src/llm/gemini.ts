@@ -4,12 +4,19 @@ import type { LlmProvider, Message, ChatOptions } from './types'
 export class GeminiProvider implements LlmProvider {
   name = 'gemini'
   supportsEmbedding = true
+  private apiKey: string
+  private chatModel: string
+  private embeddingModel: string
 
   constructor(
-    private apiKey: string,
-    private chatModel: string = 'gemini-2.5-flash',
-    private embeddingModel: string = 'text-embedding-004',
-  ) {}
+    apiKey: string,
+    chatModel: string = 'gemini-2.5-flash',
+    embeddingModel: string = 'text-embedding-004',
+  ) {
+    this.apiKey = apiKey
+    this.chatModel = chatModel
+    this.embeddingModel = embeddingModel
+  }
 
   async chat(messages: Message[], options?: ChatOptions): Promise<string> {
     const contents = messages

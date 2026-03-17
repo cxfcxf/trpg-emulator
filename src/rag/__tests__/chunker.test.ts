@@ -40,7 +40,6 @@ describe('chunkPages', () => {
     const chunks = chunkPages(pages)
     if (chunks.length >= 2) {
       const end1 = chunks[0].text.slice(-100)
-      const start2 = chunks[1].text.slice(0, 100)
       // Some overlap should exist
       expect(end1.length).toBeGreaterThan(0)
     }

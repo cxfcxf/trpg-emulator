@@ -15,7 +15,6 @@ export interface ParsedDice {
 }
 
 const DICE_GROUP_RE = /(\d*)d(\d+)(?:(kh|kl)(\d+))?(?:(dl|dh)(\d+))?/g
-const MODIFIER_RE = /([+-]\d+)(?!.*d)/g
 
 export function parseDiceExpression(input: string): ParsedDice {
   const expr = input.replace(/\s/g, '').toLowerCase()

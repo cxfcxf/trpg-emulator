@@ -1,7 +1,7 @@
 // src/agents/__tests__/dm-agent.test.ts
 import { describe, it, expect, vi } from 'vitest'
 import { callDmAgent } from '../dm-agent'
-import type { GameState, ChatMessage } from '../../types'
+import type { GameState } from '../../types'
 import type { LlmProvider } from '../../llm/types'
 
 const mockState: GameState = {

@@ -1,5 +1,8 @@
 // src/rag/pdf-parser.ts
 import * as pdfjsLib from 'pdfjs-dist'
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker
 
 export interface PageText {
   pageNumber: number
@@ -14,7 +17,7 @@ export async function extractTextFromPdf(buffer: ArrayBuffer): Promise<PageText[
     const page = await pdf.getPage(i)
     const content = await page.getTextContent()
     const text = content.items
-      .map((item: { str: string }) => item.str)
+      .map((item) => ('str' in item ? item.str : ''))
       .join('')
     pages.push({ pageNumber: i, text })
   }

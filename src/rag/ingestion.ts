@@ -1,7 +1,7 @@
 import { extractTextFromPdf } from './pdf-parser'
 import { chunkPages } from './chunker'
 import type { LlmProvider } from '../llm/types'
-import type { Chunk, ModuleData, Character } from '../types'
+import type { ModuleData, Character } from '../types'
 
 export interface IngestionProgress {
   stage: 'parsing' | 'chunking' | 'embedding' | 'extracting' | 'done'
