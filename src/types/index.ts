@@ -45,6 +45,7 @@ export interface ChatMessage {
   characterName?: string
   content: string
   rollResult?: RollResult
+  sceneImage?: string
   timestamp: number
 }
 
@@ -91,6 +92,7 @@ export interface DmResponse {
   narration: string
   rollRequests?: RollRequest[]
   stateUpdates?: GameStateUpdate[]
+  imagePrompt?: string
 }
 
 export interface PlayerResponse {
