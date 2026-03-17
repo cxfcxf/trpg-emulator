@@ -90,6 +90,7 @@ ${batchText}`
     }
     onProgress?.({ stage: 'extracting', progress: (i + batch.length) / chunks.length })
   }
+  onProgress?.({ stage: 'extracting', progress: 1 })
 
   onProgress?.({ stage: 'done', progress: 1 })
 
