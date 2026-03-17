@@ -24,22 +24,31 @@ export async function generateParty(
   count: number,
   provider: LlmProvider,
 ): Promise<Character[]> {
-  const prompt = `Generate ${count} player characters for a ${system} adventure.
+  const prompt = `Generate ${count} Level 1 player characters for a ${system} adventure.
+These characters form an adventuring party — they should complement each other with a balanced team composition.
 
-For D&D 5e / Pathfinder, each character MUST include:
+For D&D 5e, the party MUST have good role coverage. A balanced 4-person party should include:
+- A frontline melee (Fighter, Paladin, or Barbarian)
+- A healer/support (Cleric or Druid)
+- A ranged damage/utility (Wizard, Sorcerer, or Warlock)
+- A skill monkey/scout (Rogue, Ranger, or Bard)
+
+Each character MUST include:
 - name: a fitting fantasy name based on their race
-- role: "Race Class (Level N)" e.g. "Half-Elf Warlock (Level 3)"
-- stats: {"hp": N, "ac": N, "str": N, "dex": N, "con": N, "int": N, "wis": N, "cha": N, "speed": N, "proficiencyBonus": N, "initiative": N}
-  - HP should be appropriate for their class and level (e.g. wizard ~18 at level 3, barbarian ~35)
-  - AC should reflect their armor: wizard 12-13, rogue 14-15, fighter 16-18, barbarian 13+CON mod (unarmored)
-  - Ability scores should reflect their class (fighter=high STR/CON, wizard=high INT, rogue=high DEX) and racial bonuses
-  - Initiative = DEX modifier, speed = racial default (25-35)
-- backstory: 2-3 sentences including their origin, motivation, and a character-defining moment
+- role: "Race Class" e.g. "Half-Elf Warlock", "Dwarf Cleric" (all Level 1)
+- stats: {"hp": N, "ac": N, "str": N, "dex": N, "con": N, "int": N, "wis": N, "cha": N, "speed": N, "proficiencyBonus": 2, "initiative": N}
+  - ALL characters are Level 1. Use standard array (15, 14, 13, 12, 10, 8) assigned to fit their class, plus racial bonuses.
+  - HP = class hit die max + CON modifier (e.g. Fighter: 10+CON mod, Wizard: 6+CON mod, Cleric: 8+CON mod, Rogue: 8+CON mod)
+  - AC should reflect starting armor: wizard 10+DEX (no armor), rogue 11+DEX (leather), fighter 16 (chain mail), cleric 16 (chain mail+shield) or 14 (scale mail)
+  - Proficiency bonus = 2 (Level 1 for all)
+  - Initiative = DEX modifier
+  - Speed = racial default (Dwarf 25, Elf/Human/Half-Elf/Halfling 30, etc.)
+- backstory: 2-3 sentences including their origin, motivation, and why they joined this party
 - personality: a short phrase like "stoic protector", "mischievous trickster", "zealous healer"
 
-For other systems, adapt stats to what's appropriate (e.g. Call of Cthulhu uses STR/CON/SIZ/DEX/APP/INT/POW/EDU).
+For other systems, adapt stats and level to what's appropriate for starting characters.
 
-Make them diverse in race, class, and personality. No two characters should share a class.
+No two characters should share a class or race.
 
 Return JSON: {"characters": [{"name": "...", "role": "...", "stats": {...}, "backstory": "...", "personality": "..."}]}`
 
