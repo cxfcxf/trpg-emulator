@@ -4,11 +4,12 @@ import type { CharacterState, GameState, GameStateUpdate } from '../types'
 export function createInitialGameState(
   moduleId: string,
   party: CharacterState[],
+  startingLocation?: string,
 ): GameState {
   return {
     sessionId: crypto.randomUUID(),
     moduleId,
-    currentLocation: 'Unknown',
+    currentLocation: startingLocation || 'Starting Location',
     turn: 0,
     phase: 'exploration',
     party,

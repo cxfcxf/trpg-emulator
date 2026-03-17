@@ -56,7 +56,7 @@ export default function App() {
     saveName: string,
   ) => {
     const party = characters.map((c, i) => characterToState(c, i === humanIndex))
-    const gameState = createInitialGameState(module.id, party)
+    const gameState = createInitialGameState(module.id, party, module.name)
     const saveManager = new SaveManager()
     await saveManager.saveModule(module)
     const saveId = await saveManager.save({
