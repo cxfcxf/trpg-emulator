@@ -15,7 +15,7 @@ interface UploadPageProps {
   onBack: () => void
 }
 
-type Stage = 'upload' | 'ingesting' | 'characters' | 'naming' | 'error'
+type Stage = 'upload' | 'ingesting' | 'preparing' | 'characters' | 'naming' | 'error'
 
 export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart, onBack }: UploadPageProps) {
   const [stage, setStage] = useState<Stage>('upload')
@@ -35,6 +35,8 @@ export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart,
 
   const proceedWithModule = useCallback(async (mod: ModuleData) => {
     setModule(mod)
+    setStage('preparing')
+    setError(null)
     try {
       let chars = mod.characters
       if (chars.length < 4) {
@@ -150,6 +152,14 @@ export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart,
         </>
       )}
 
+      {stage === 'preparing' && (
+        <div className="ingestion-progress">
+          <h2>Preparing Characters...</h2>
+          <div className="progress-stage">generating party & avatars</div>
+          <div className="processing-indicator">Thinking...</div>
+        </div>
+      )}
+
       {stage === 'ingesting' && (
         <div className="ingestion-progress">
           <h2>Processing Module...</h2>
@@ -165,7 +175,7 @@ export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart,
 
       {stage === 'error' && (
         <div className="ingestion-progress">
-          <h2 style={{ color: '#e74c3c' }}>Ingestion Failed</h2>
+          <h2 style={{ color: '#e74c3c' }}>Something Went Wrong</h2>
           <p style={{ color: '#e74c3c', marginBottom: '1rem' }}>{error}</p>
           <p style={{ color: '#888', fontSize: '0.85rem' }}>
             Check that your API key is set in Settings and the provider supports embeddings.
