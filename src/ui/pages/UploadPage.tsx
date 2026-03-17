@@ -38,11 +38,9 @@ export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart,
     setStage('preparing')
     setError(null)
     try {
-      let chars = mod.characters
-      if (chars.length < 4) {
-        const generated = await generateParty(mod.system, 4 - chars.length, provider)
-        chars = [...chars, ...generated]
-      }
+      // Always generate a full party with proper stats
+      // PDF-extracted characters lack real stats, so generate fresh ones
+      let chars = await generateParty(mod.system, 4, provider)
       chars = chars.slice(0, 4)
 
       // Generate avatars in parallel for characters that don't have one
