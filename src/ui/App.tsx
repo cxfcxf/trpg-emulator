@@ -95,7 +95,11 @@ export default function App() {
           initialChatHistory={session.chatHistory}
           saveId={session.saveId}
           language={settings.language}
-          apiKey={settings.chatProvider.apiKey}
+          imageConfig={{
+            apiKey: settings.imageProvider.apiKey || settings.chatProvider.apiKey,
+            model: settings.imageProvider.model,
+            enabled: settings.imageProvider.enabled,
+          }}
           onExit={() => setPage('home')}
         />
       )}

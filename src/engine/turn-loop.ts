@@ -13,7 +13,7 @@ interface TurnInput {
   chatHistory: ChatMessage[]
   ragChunks: string[]
   language?: string
-  apiKey?: string
+  imageConfig?: { apiKey: string; model: string; enabled: boolean }
 }
 
 interface TurnResult {
@@ -46,8 +46,9 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
   })
 
   // 2. Start image generation in parallel (non-blocking)
-  const imagePromise = dmResponse.imagePrompt && input.apiKey
-    ? generateSceneImage(input.apiKey, dmResponse.imagePrompt)
+  const imgCfg = input.imageConfig
+  const imagePromise = dmResponse.imagePrompt && imgCfg?.enabled && imgCfg.apiKey
+    ? generateSceneImage(imgCfg.apiKey, dmResponse.imagePrompt, imgCfg.model)
     : Promise.resolve(undefined)
 
   // 3. Resolve any roll requests

@@ -63,6 +63,35 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       </section>
 
       <section className="settings-section">
+        <h3>Image Generation</h3>
+        <label style={{ fontSize: '0.85rem', color: '#aaa', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <input
+            type="checkbox"
+            checked={settings.imageProvider.enabled}
+            onChange={(e) => setSettings({
+              imageProvider: { ...settings.imageProvider, enabled: e.target.checked },
+            })}
+          />
+          Enable scene image generation
+        </label>
+        <input
+          type="password"
+          placeholder="API Key (leave blank to reuse chat key)"
+          value={settings.imageProvider.apiKey}
+          onChange={(e) => setSettings({
+            imageProvider: { ...settings.imageProvider, apiKey: e.target.value },
+          })}
+        />
+        <input
+          placeholder="Model (e.g. gemini-3.1-flash-image-preview)"
+          value={settings.imageProvider.model}
+          onChange={(e) => setSettings({
+            imageProvider: { ...settings.imageProvider, model: e.target.value },
+          })}
+        />
+      </section>
+
+      <section className="settings-section">
         <h3>Language</h3>
         <select
           value={settings.language}

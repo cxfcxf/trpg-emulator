@@ -1,11 +1,13 @@
-const IMAGE_MODEL = 'gemini-3.1-flash-image-preview'
+const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image-preview'
 
 export async function generateSceneImage(
   apiKey: string,
   prompt: string,
+  model?: string,
 ): Promise<string | undefined> {
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`
+    const imageModel = model || DEFAULT_IMAGE_MODEL
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${imageModel}:generateContent?key=${apiKey}`
 
     const res = await fetch(url, {
       method: 'POST',
