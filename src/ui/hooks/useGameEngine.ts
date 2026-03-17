@@ -14,7 +14,7 @@ interface GameEngineState {
   error: string | null
 }
 
-export function useGameEngine(provider: LlmProvider, module: ModuleData | null, language?: string) {
+export function useGameEngine(provider: LlmProvider, module: ModuleData | null, language?: string, apiKey?: string) {
   const [state, setState] = useState<GameEngineState>({
     gameState: null,
     chatHistory: [],
@@ -90,6 +90,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         chatHistory,
         ragChunks,
         language,
+        apiKey,
       })
 
       const newHistory = [...chatHistory, ...result.messages]
@@ -120,7 +121,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         error: err instanceof Error ? err.message : 'Unknown error',
       }))
     }
-  }, [module, provider, language])
+  }, [module, provider, language, apiKey])
 
   return { ...state, startGame, runTurn }
 }

@@ -4,6 +4,7 @@ import { callDmAgent } from '../agents/dm-agent'
 import { callPlayerAgent } from '../agents/player-agent'
 import { applyUpdates } from '../state/game-state'
 import { roll } from '../dice'
+import { generateSceneImage } from '../llm/image-gen'
 
 interface TurnInput {
   provider: LlmProvider
@@ -12,6 +13,7 @@ interface TurnInput {
   chatHistory: ChatMessage[]
   ragChunks: string[]
   language?: string
+  apiKey?: string
 }
 
 interface TurnResult {
@@ -43,7 +45,12 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     timestamp: Date.now(),
   })
 
-  // 2. Resolve any roll requests
+  // 2. Start image generation in parallel (non-blocking)
+  const imagePromise = dmResponse.imagePrompt && input.apiKey
+    ? generateSceneImage(input.apiKey, dmResponse.imagePrompt)
+    : Promise.resolve(undefined)
+
+  // 3. Resolve any roll requests
   if (dmResponse.rollRequests) {
     for (const req of dmResponse.rollRequests) {
       const result = roll(req.expression)
@@ -57,21 +64,23 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     }
   }
 
-  // 3. Apply state updates
+  // 4. Apply state updates
   if (dmResponse.stateUpdates) {
     state = applyUpdates(state, dmResponse.stateUpdates)
   }
 
-  // 4. AI players act (skip human)
+  // 5. AI players act (skip human)
   let waitingForHuman = false
+  const playerPromises: Promise<void>[] = []
+
   for (const character of state.party) {
     if (character.isHuman) {
       waitingForHuman = true
       continue
     }
 
-    try {
-      const playerResponse = await callPlayerAgent({
+    playerPromises.push(
+      callPlayerAgent({
         provider,
         character,
         gameState: state,
@@ -79,28 +88,42 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
         recentHistory: [...chatHistory, ...newMessages],
         language,
       })
+        .then((playerResponse) => {
+          let content = playerResponse.action
+          if (playerResponse.dialogue) {
+            content += ` "${playerResponse.dialogue}"`
+          }
+          newMessages.push({
+            id: crypto.randomUUID(),
+            role: 'player',
+            characterName: character.name,
+            content,
+            timestamp: Date.now(),
+          })
+        })
+        .catch(() => {
+          newMessages.push({
+            id: crypto.randomUUID(),
+            role: 'player',
+            characterName: character.name,
+            content: `(${character.name} hesitates)`,
+            timestamp: Date.now(),
+          })
+        }),
+    )
+  }
 
-      let content = playerResponse.action
-      if (playerResponse.dialogue) {
-        content += ` "${playerResponse.dialogue}"`
-      }
+  // Wait for all AI players AND image generation in parallel
+  const [sceneImage] = await Promise.all([
+    imagePromise,
+    ...playerPromises,
+  ])
 
-      newMessages.push({
-        id: crypto.randomUUID(),
-        role: 'player',
-        characterName: character.name,
-        content,
-        timestamp: Date.now(),
-      })
-    } catch (err) {
-      // Graceful failure: skip turn
-      newMessages.push({
-        id: crypto.randomUUID(),
-        role: 'player',
-        characterName: character.name,
-        content: `(${character.name} hesitates)`,
-        timestamp: Date.now(),
-      })
+  // Attach image to DM message if generated
+  if (sceneImage) {
+    const dmMessage = newMessages.find((m) => m.role === 'dm')
+    if (dmMessage) {
+      dmMessage.sceneImage = sceneImage
     }
   }
 

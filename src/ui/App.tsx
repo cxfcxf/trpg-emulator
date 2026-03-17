@@ -95,6 +95,7 @@ export default function App() {
           initialChatHistory={session.chatHistory}
           saveId={session.saveId}
           language={settings.language}
+          apiKey={settings.chatProvider.apiKey}
           onExit={() => setPage('home')}
         />
       )}

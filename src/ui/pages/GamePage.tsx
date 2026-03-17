@@ -12,11 +12,12 @@ interface GamePageProps {
   initialChatHistory: ChatMessage[]
   saveId: string
   language?: string
+  apiKey?: string
   onExit: () => void
 }
 
-export function GamePage({ provider, module, initialState, initialChatHistory, saveId, language, onExit }: GamePageProps) {
-  const engine = useGameEngine(provider, module, language)
+export function GamePage({ provider, module, initialState, initialChatHistory, saveId, language, apiKey, onExit }: GamePageProps) {
+  const engine = useGameEngine(provider, module, language, apiKey)
   const [manualRolls, setManualRolls] = useState<RollResult[]>([])
 
   // Start game on mount, only auto-run first turn if no existing history
