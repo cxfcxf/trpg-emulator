@@ -5,6 +5,7 @@
 .chat-bubble { margin-bottom: 16px; padding: 12px; border-left: 3px solid #888; border-radius: 0 4px 4px 0; background: rgba(255,255,255,0.03); }
 .chat-sender { font-size: 11px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
 .chat-content { font-size: 14px; line-height: 1.6; }
+.scene-image { width: 100%; max-height: 300px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .dice-roll-display { margin-bottom: 16px; padding: 10px; background: rgba(241,196,15,0.06); border-radius: 4px; text-align: center; }
 .dice-label { color: #888; font-size: 13px; }
 .dice-total { font-size: 18px; font-weight: bold; color: #f1c40f; margin: 0 6px; }

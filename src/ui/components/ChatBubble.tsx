@@ -20,6 +20,13 @@ export function ChatBubble({ message }: { message: ChatMessage }) {
       className="chat-bubble"
       style={{ borderLeftColor: color }}
     >
+      {message.sceneImage && (
+        <img
+          className="scene-image"
+          src={message.sceneImage}
+          alt="Scene illustration"
+        />
+      )}
       <div className="chat-sender" style={{ color }}>
         {message.characterName ?? message.role.toUpperCase()}
       </div>
