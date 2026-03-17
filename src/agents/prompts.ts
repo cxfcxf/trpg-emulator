@@ -22,9 +22,11 @@ RULES:
 {
   "narration": "your narration text",
   "rollRequests": [{"character": "name", "check": "type", "expression": "dice"}],
-  "stateUpdates": [{"type": "updateType", ...}]
+  "stateUpdates": [{"type": "updateType", ...}],
+  "imagePrompt": "concise English description of the scene for image generation"
 }
-rollRequests and stateUpdates are optional — omit if not needed.${langRule}`
+rollRequests, stateUpdates, and imagePrompt are optional — omit if not needed.
+- Include "imagePrompt" ONLY when the visual scene meaningfully changes (new location, dramatic event, major environment shift). Write it in English as a concise, vivid scene description suitable for an illustrator. Do NOT include it every turn.${langRule}`
 }
 
 export function buildPlayerSystemPrompt(character: CharacterState, system: string, language?: string): string {
