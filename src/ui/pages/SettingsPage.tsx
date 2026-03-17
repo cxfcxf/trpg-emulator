@@ -61,6 +61,35 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
           })}
         />
       </section>
+
+      <section className="settings-section">
+        <h3>Language</h3>
+        <select
+          value={settings.language}
+          onChange={(e) => setSettings({ language: e.target.value })}
+        >
+          <option value="中文">中文</option>
+          <option value="English">English</option>
+          <option value="日本語">日本語</option>
+          <option value="한국어">한국어</option>
+        </select>
+      </section>
+
+      <section className="settings-section">
+        <h3>Ingestion</h3>
+        <label style={{ fontSize: '0.85rem', color: '#aaa' }}>
+          Embedding batch size (texts per API call, 1-100)
+        </label>
+        <input
+          type="number"
+          min={1}
+          max={100}
+          value={settings.embeddingBatchSize}
+          onChange={(e) => setSettings({
+            embeddingBatchSize: Math.max(1, Math.min(100, parseInt(e.target.value) || 50)),
+          })}
+        />
+      </section>
     </div>
   )
 }

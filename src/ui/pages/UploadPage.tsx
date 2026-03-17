@@ -1,45 +1,71 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import type { ModuleData, Character } from '../../types'
 import type { LlmProvider } from '../../llm/types'
 import { ingestModule, type IngestionProgress } from '../../rag/ingestion'
 import { generateParty } from '../../engine/character-setup'
+import { SaveManager } from '../../state/persistence'
 import { CharacterSelect } from '../components/CharacterSelect'
 
 interface UploadPageProps {
   provider: LlmProvider
+  embeddingBatchSize: number
   onStart: (module: ModuleData, humanIndex: number, characters: Character[], saveName: string) => void
   onBack: () => void
 }
 
-type Stage = 'upload' | 'ingesting' | 'characters' | 'naming'
+type Stage = 'upload' | 'ingesting' | 'characters' | 'naming' | 'error'
 
-export function UploadPage({ provider, onStart, onBack }: UploadPageProps) {
+export function UploadPage({ provider, embeddingBatchSize, onStart, onBack }: UploadPageProps) {
   const [stage, setStage] = useState<Stage>('upload')
   const [progress, setProgress] = useState<IngestionProgress | null>(null)
   const [module, setModule] = useState<ModuleData | null>(null)
   const [characters, setCharacters] = useState<Character[]>([])
   const [humanIndex, setHumanIndex] = useState<number>(0)
   const [saveName, setSaveName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [existingModules, setExistingModules] = useState<ModuleData[]>([])
+
+  // Load previously ingested modules
+  useEffect(() => {
+    const sm = new SaveManager()
+    sm.listModules().then(setExistingModules).catch(() => {})
+  }, [])
+
+  const proceedWithModule = useCallback(async (mod: ModuleData) => {
+    setModule(mod)
+    try {
+      let chars = mod.characters
+      if (chars.length < 4) {
+        const generated = await generateParty(mod.system, 4 - chars.length, provider)
+        chars = [...chars, ...generated]
+      }
+      chars = chars.slice(0, 4)
+      setCharacters(chars)
+      setStage('characters')
+    } catch (err) {
+      console.error('Failed to setup characters:', err)
+      setError(err instanceof Error ? err.message : 'Failed to generate characters')
+      setStage('error')
+    }
+  }, [provider])
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
     setStage('ingesting')
-    const buffer = await file.arrayBuffer()
-    const result = await ingestModule(buffer, provider, setProgress)
-    setModule(result)
+    setError(null)
 
-    let chars = result.characters
-    if (chars.length < 4) {
-      const generated = await generateParty(result.system, 4 - chars.length, provider)
-      chars = [...chars, ...generated]
+    try {
+      const buffer = await file.arrayBuffer()
+      const result = await ingestModule(buffer, provider, setProgress, { embeddingBatchSize })
+      await proceedWithModule(result)
+    } catch (err) {
+      console.error('Ingestion failed:', err)
+      setError(err instanceof Error ? err.message : 'Unknown error during ingestion')
+      setStage('error')
     }
-    // Trim to 4
-    chars = chars.slice(0, 4)
-    setCharacters(chars)
-    setStage('characters')
-  }, [provider])
+  }, [provider, embeddingBatchSize, proceedWithModule])
 
   const handleSelect = (idx: number, chars: Character[]) => {
     setHumanIndex(idx)
@@ -48,9 +74,15 @@ export function UploadPage({ provider, onStart, onBack }: UploadPageProps) {
     setStage('naming')
   }
 
-  const handleStart = () => {
+  const handleStart = async () => {
     if (module) {
-      onStart(module, humanIndex, characters, saveName)
+      try {
+        await onStart(module, humanIndex, characters, saveName)
+      } catch (err) {
+        console.error('Failed to start game:', err)
+        setError(err instanceof Error ? err.message : 'Failed to start game')
+        setStage('error')
+      }
     }
   }
 
@@ -59,20 +91,74 @@ export function UploadPage({ provider, onStart, onBack }: UploadPageProps) {
       <button className="back-btn" onClick={onBack}>Back</button>
 
       {stage === 'upload' && (
-        <div className="upload-zone">
-          <h2>Upload Adventure Module</h2>
-          <p>Select a PDF file of your TTRPG adventure module.</p>
-          <input type="file" accept=".pdf" onChange={handleFileSelect} />
+        <>
+          {existingModules.length > 0 && (
+            <div style={{ marginBottom: '2rem' }}>
+              <h2>Previously Imported Modules</h2>
+              <p className="subtitle">Pick one to skip re-importing, or upload a new PDF below.</p>
+              <div className="save-list" style={{ marginTop: '1rem' }}>
+                {existingModules.map((mod) => (
+                  <div
+                    key={mod.id}
+                    className="save-card"
+                    onClick={() => proceedWithModule(mod)}
+                  >
+                    <div className="save-name">{mod.name}</div>
+                    <div className="save-info">
+                      {mod.system} · {mod.totalPages} pages · {mod.chunks.length} chunks
+                    </div>
+                    <div className="save-date">
+                      {new Date(mod.createdAt).toLocaleDateString()}
+                    </div>
+                    <button
+                      className="save-delete"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        const sm = new SaveManager()
+                        sm.deleteModule(mod.id).then(() => {
+                          setExistingModules((prev) => prev.filter((m) => m.id !== mod.id))
+                        })
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="upload-zone">
+            <h2>Upload New Module</h2>
+            <p>Select a PDF file of your TTRPG adventure module.</p>
+            <input type="file" accept=".pdf" onChange={handleFileSelect} />
+          </div>
+        </>
+      )}
+
+      {stage === 'ingesting' && (
+        <div className="ingestion-progress">
+          <h2>Processing Module...</h2>
+          <div className="progress-stage">{progress?.stage ?? 'starting...'}</div>
+          <div className="progress-bar">
+            <div className="progress-fill" style={{ width: `${(progress?.progress ?? 0) * 100}%` }} />
+          </div>
+          <p style={{ color: '#666', fontSize: '0.8rem', marginTop: '1rem' }}>
+            This may take a few minutes for large PDFs. Check the browser console for details.
+          </p>
         </div>
       )}
 
-      {stage === 'ingesting' && progress && (
+      {stage === 'error' && (
         <div className="ingestion-progress">
-          <h2>Processing Module...</h2>
-          <div className="progress-stage">{progress.stage}</div>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${progress.progress * 100}%` }} />
-          </div>
+          <h2 style={{ color: '#e74c3c' }}>Ingestion Failed</h2>
+          <p style={{ color: '#e74c3c', marginBottom: '1rem' }}>{error}</p>
+          <p style={{ color: '#888', fontSize: '0.85rem' }}>
+            Check that your API key is set in Settings and the provider supports embeddings.
+          </p>
+          <button className="primary-btn" style={{ marginTop: '1rem' }} onClick={() => setStage('upload')}>
+            Try Again
+          </button>
         </div>
       )}
 

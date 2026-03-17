@@ -38,6 +38,16 @@ export class SaveManager {
     return db.get('modules', id)
   }
 
+  async listModules(): Promise<ModuleData[]> {
+    const db = await getDb()
+    return db.getAll('modules')
+  }
+
+  async deleteModule(id: string): Promise<void> {
+    const db = await getDb()
+    await db.delete('modules', id)
+  }
+
   async save(input: SaveInput): Promise<string> {
     const db = await getDb()
     const slot: SaveSlot = {

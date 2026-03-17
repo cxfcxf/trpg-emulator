@@ -8,10 +8,15 @@ export interface IngestionProgress {
   progress: number // 0-1
 }
 
+interface IngestionOptions {
+  embeddingBatchSize?: number
+}
+
 export async function ingestModule(
   pdfBuffer: ArrayBuffer,
   provider: LlmProvider,
   onProgress?: (p: IngestionProgress) => void,
+  options?: IngestionOptions,
 ): Promise<ModuleData> {
   // Stage 1: Parse PDF
   onProgress?.({ stage: 'parsing', progress: 0 })
@@ -29,7 +34,7 @@ export async function ingestModule(
     throw new Error(`Provider ${provider.name} does not support embeddings`)
   }
 
-  const batchSize = 5
+  const batchSize = options?.embeddingBatchSize ?? 50
   const vectors: Float32Array[] = []
   for (let i = 0; i < chunks.length; i += batchSize) {
     const batch = chunks.slice(i, i + batchSize)
@@ -59,10 +64,11 @@ ${firstChunks.slice(0, 4000)}`
     console.warn('Failed to detect system, using defaults')
   }
 
-  // Extract characters from all chunks in batches
+  // Extract characters from first ~100 chunks only (characters are near the front of modules)
   const characters: Character[] = []
   const chunkBatchSize = 20 // ~10 pages worth
-  for (let i = 0; i < chunks.length; i += chunkBatchSize) {
+  const maxCharSearchChunks = Math.min(chunks.length, 100)
+  for (let i = 0; i < maxCharSearchChunks; i += chunkBatchSize) {
     const batch = chunks.slice(i, i + chunkBatchSize)
     const batchText = batch.map((c) => c.text).join('\n\n').slice(0, 6000)
 
@@ -88,7 +94,7 @@ ${batchText}`
     } catch {
       console.warn(`Failed to extract characters from batch at chunk ${i}, skipping`)
     }
-    onProgress?.({ stage: 'extracting', progress: (i + batch.length) / chunks.length })
+    onProgress?.({ stage: 'extracting', progress: (i + batch.length) / maxCharSearchChunks })
   }
   onProgress?.({ stage: 'extracting', progress: 1 })
 

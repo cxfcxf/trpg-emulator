@@ -11,6 +11,7 @@ interface TurnInput {
   system: string
   chatHistory: ChatMessage[]
   ragChunks: string[]
+  language?: string
 }
 
 interface TurnResult {
@@ -20,7 +21,7 @@ interface TurnResult {
 }
 
 export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
-  const { provider, system, chatHistory, ragChunks } = input
+  const { provider, system, chatHistory, ragChunks, language } = input
   let state = { ...input.gameState }
   const newMessages: ChatMessage[] = []
 
@@ -31,6 +32,7 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     system,
     recentHistory: chatHistory,
     ragChunks,
+    language,
   })
 
   newMessages.push({
@@ -75,6 +77,7 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
         gameState: state,
         system,
         recentHistory: [...chatHistory, ...newMessages],
+        language,
       })
 
       let content = playerResponse.action

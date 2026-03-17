@@ -10,12 +10,13 @@ interface PlayerAgentInput {
   gameState: GameState
   system: string
   recentHistory: ChatMessage[]
+  language?: string
 }
 
 export async function callPlayerAgent(input: PlayerAgentInput): Promise<PlayerResponse> {
-  const { provider, character, gameState, system, recentHistory } = input
+  const { provider, character, gameState, system, recentHistory, language } = input
 
-  const systemPrompt = buildPlayerSystemPrompt(character, system)
+  const systemPrompt = buildPlayerSystemPrompt(character, system, language)
 
   const messages = chatMessagesToLlmMessages(
     systemPrompt,

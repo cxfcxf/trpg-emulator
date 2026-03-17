@@ -58,5 +58,10 @@ export function chatMessagesToLlmMessages(
     })
   }
 
+  // Gemini requires at least one user message
+  if (!messages.some((m) => m.role === 'user')) {
+    messages.push({ role: 'user', content: '开始冒险吧。描述场景，介绍设定。Begin the adventure. Set the scene and introduce the setting.' })
+  }
+
   return messages
 }

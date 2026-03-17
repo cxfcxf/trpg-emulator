@@ -5,12 +5,14 @@ export function characterToState(
   character: Character,
   isHuman: boolean,
 ): CharacterState {
+  const stats = character.stats ?? {}
   return {
     ...character,
+    stats,
     id: crypto.randomUUID(),
-    hp: character.stats.hp ?? 10,
-    maxHp: character.stats.hp ?? 10,
-    ac: character.stats.ac ?? 10,
+    hp: stats.hp ?? 10,
+    maxHp: stats.hp ?? 10,
+    ac: stats.ac ?? 10,
     conditions: [],
     inventory: [],
     isHuman,

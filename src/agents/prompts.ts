@@ -1,7 +1,8 @@
 // src/agents/prompts.ts
 import type { GameState, CharacterState } from '../types'
 
-export function buildDmSystemPrompt(system: string, gameState: GameState): string {
+export function buildDmSystemPrompt(system: string, gameState: GameState, language?: string): string {
+  const langRule = language ? `\n- You MUST respond with all narration text in ${language}. JSON keys stay in English, but narration values must be in ${language}.` : ''
   return `You are the Game Master for a ${system} adventure.
 
 CURRENT STATE:
@@ -23,10 +24,11 @@ RULES:
   "rollRequests": [{"character": "name", "check": "type", "expression": "dice"}],
   "stateUpdates": [{"type": "updateType", ...}]
 }
-rollRequests and stateUpdates are optional — omit if not needed.`
+rollRequests and stateUpdates are optional — omit if not needed.${langRule}`
 }
 
-export function buildPlayerSystemPrompt(character: CharacterState, system: string): string {
+export function buildPlayerSystemPrompt(character: CharacterState, system: string, language?: string): string {
+  const langRule = language ? `\n- You MUST respond in ${language}. JSON keys stay in English, but action and dialogue values must be in ${language}.` : ''
   return `You are ${character.name}, a ${character.role} in a ${system} game.
 
 YOUR CHARACTER:
@@ -43,5 +45,5 @@ RULES:
 {
   "action": "what you do",
   "dialogue": "what you say (optional)"
-}`
+}${langRule}`
 }

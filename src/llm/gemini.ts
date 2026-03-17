@@ -11,7 +11,7 @@ export class GeminiProvider implements LlmProvider {
   constructor(
     apiKey: string,
     chatModel: string = 'gemini-2.5-flash',
-    embeddingModel: string = 'text-embedding-004',
+    embeddingModel: string = 'gemini-embedding-001',
   ) {
     this.apiKey = apiKey
     this.chatModel = chatModel

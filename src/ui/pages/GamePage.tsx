@@ -1,5 +1,5 @@
-import { useEffect, useCallback, useMemo, useState } from 'react'
-import type { GameState, ModuleData, RollResult } from '../../types'
+import { useEffect, useCallback, useMemo, useState, useRef } from 'react'
+import type { GameState, ModuleData, RollResult, ChatMessage } from '../../types'
 import type { LlmProvider } from '../../llm/types'
 import { useGameEngine } from '../hooks/useGameEngine'
 import { NarrativePanel } from '../components/NarrativePanel'
@@ -9,17 +9,27 @@ interface GamePageProps {
   provider: LlmProvider
   module: ModuleData
   initialState: GameState
+  initialChatHistory: ChatMessage[]
   saveId: string
+  language?: string
   onExit: () => void
 }
 
-export function GamePage({ provider, module, initialState, saveId, onExit }: GamePageProps) {
-  const engine = useGameEngine(provider, module)
+export function GamePage({ provider, module, initialState, initialChatHistory, saveId, language, onExit }: GamePageProps) {
+  const engine = useGameEngine(provider, module, language)
   const [manualRolls, setManualRolls] = useState<RollResult[]>([])
 
-  // Start game on mount
+  // Start game on mount, only auto-run first turn if no existing history
+  const startedRef = useRef(false)
   useEffect(() => {
-    engine.startGame(initialState, saveId)
+    if (startedRef.current) return
+    startedRef.current = true
+    engine.startGame(initialState, saveId, initialChatHistory)
+    if (initialChatHistory.length === 0) {
+      setTimeout(() => {
+        engine.runTurn()
+      }, 100)
+    }
   }, [])
 
   // Collect rolls from chat history
@@ -54,6 +64,12 @@ export function GamePage({ provider, module, initialState, saveId, onExit }: Gam
         onRoll={(result) => setManualRolls((prev) => [...prev, result])}
         onIntervene={(_characterId) => { /* TODO: wire intervention in a follow-up task */ }}
       />
+      {engine.error && (
+        <div style={{ padding: '12px 16px', background: 'rgba(231,76,60,0.1)', color: '#e74c3c', gridColumn: '1 / -1' }}>
+          Error: {engine.error}
+          <button style={{ marginLeft: 12, color: '#e74c3c', background: 'none', border: '1px solid #e74c3c', borderRadius: 4, padding: '4px 8px', cursor: 'pointer' }} onClick={() => engine.runTurn()}>Retry</button>
+        </div>
+      )}
       <div className="game-bottom-bar">
         <span>Turn {engine.gameState.turn} · {engine.gameState.phase}</span>
         <span>{module.name}</span>

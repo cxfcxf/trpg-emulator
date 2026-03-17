@@ -14,7 +14,7 @@ interface GameEngineState {
   error: string | null
 }
 
-export function useGameEngine(provider: LlmProvider, module: ModuleData | null) {
+export function useGameEngine(provider: LlmProvider, module: ModuleData | null, language?: string) {
   const [state, setState] = useState<GameEngineState>({
     gameState: null,
     chatHistory: [],
@@ -23,34 +23,40 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null) 
     error: null,
   })
 
+  // Use refs so runTurn always reads the latest values
+  const gameStateRef = useRef<GameState | null>(null)
+  const chatHistoryRef = useRef<ChatMessage[]>([])
   const saveManager = useRef(new SaveManager())
   const saveIdRef = useRef<string | null>(null)
 
-  const startGame = useCallback((gameState: GameState, saveId: string) => {
+  const startGame = useCallback((gameState: GameState, saveId: string, existingHistory: ChatMessage[] = []) => {
     saveIdRef.current = saveId
+    gameStateRef.current = gameState
+    chatHistoryRef.current = existingHistory
     setState({
       gameState,
-      chatHistory: [],
+      chatHistory: existingHistory,
       isProcessing: false,
-      waitingForHuman: false,
+      waitingForHuman: existingHistory.length > 0,
       error: null,
     })
   }, [])
 
   const runTurn = useCallback(async (humanMessage?: string) => {
-    if (!state.gameState || !module) return
+    const currentGameState = gameStateRef.current
+    if (!currentGameState || !module) return
 
     setState((s) => ({ ...s, isProcessing: true, error: null }))
 
     try {
-      let chatHistory = [...state.chatHistory]
+      let chatHistory = [...chatHistoryRef.current]
 
       // Add human message if provided
       if (humanMessage) {
         const humanMsg: ChatMessage = {
           id: crypto.randomUUID(),
           role: 'human',
-          characterName: state.gameState.party.find((c) => c.isHuman)?.name,
+          characterName: currentGameState.party.find((c) => c.isHuman)?.name,
           content: humanMessage,
           timestamp: Date.now(),
         }
@@ -58,7 +64,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null) 
       }
 
       // Compress history if needed
-      let gameState = { ...state.gameState }
+      let gameState = { ...currentGameState }
       if (shouldCompress(chatHistory.length)) {
         const oldMessages = chatHistory.slice(0, chatHistory.length - 20)
         const summary = await compressHistory(oldMessages, provider)
@@ -83,9 +89,14 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null) 
         system: module.system,
         chatHistory,
         ragChunks,
+        language,
       })
 
       const newHistory = [...chatHistory, ...result.messages]
+
+      // Update refs
+      gameStateRef.current = result.newState
+      chatHistoryRef.current = newHistory
 
       // Auto-save
       if (saveIdRef.current) {
@@ -109,7 +120,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null) 
         error: err instanceof Error ? err.message : 'Unknown error',
       }))
     }
-  }, [state.gameState, state.chatHistory, module, provider])
+  }, [module, provider, language])
 
   return { ...state, startGame, runTurn }
 }

@@ -18,6 +18,7 @@ interface GameSession {
   module: ModuleData
   saveId: string
   initialState: import('../types').GameState
+  chatHistory: import('../types').ChatMessage[]
 }
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
       module,
       saveId: save.id,
       initialState: save.gameState,
+      chatHistory: save.chatHistory ?? [],
     })
     setPage('game')
   }
@@ -64,7 +66,7 @@ export default function App() {
       chatHistory: [],
       characters,
     })
-    setSession({ module, saveId, initialState: gameState })
+    setSession({ module, saveId, initialState: gameState, chatHistory: [] })
     setPage('game')
   }
 
@@ -80,6 +82,7 @@ export default function App() {
       {page === 'upload' && (
         <UploadPage
           provider={provider}
+          embeddingBatchSize={settings.embeddingBatchSize}
           onStart={handleStart}
           onBack={() => setPage('home')}
         />
@@ -89,7 +92,9 @@ export default function App() {
           provider={provider}
           module={session.module}
           initialState={session.initialState}
+          initialChatHistory={session.chatHistory}
           saveId={session.saveId}
+          language={settings.language}
           onExit={() => setPage('home')}
         />
       )}

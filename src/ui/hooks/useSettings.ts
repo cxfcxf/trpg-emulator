@@ -1,16 +1,20 @@
 import { useState, useCallback } from 'react'
 import type { ProviderConfig } from '../../llm/types'
 
-interface Settings {
+export interface Settings {
   chatProvider: ProviderConfig
   embeddingProvider: ProviderConfig
   autoSaveInterval: number
+  embeddingBatchSize: number
+  language: string
 }
 
 const DEFAULT_SETTINGS: Settings = {
   chatProvider: { provider: 'gemini', apiKey: '', chatModel: 'gemini-2.5-flash' },
-  embeddingProvider: { provider: 'gemini', apiKey: '', embeddingModel: 'text-embedding-004' },
+  embeddingProvider: { provider: 'gemini', apiKey: '', embeddingModel: 'gemini-embedding-001' },
   autoSaveInterval: 1,
+  embeddingBatchSize: 50,
+  language: '中文',
 }
 
 export function useSettings() {

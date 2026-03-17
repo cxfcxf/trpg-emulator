@@ -10,12 +10,13 @@ interface DmAgentInput {
   system: string
   recentHistory: ChatMessage[]
   ragChunks: string[]
+  language?: string
 }
 
 export async function callDmAgent(input: DmAgentInput): Promise<DmResponse> {
-  const { provider, gameState, system, recentHistory, ragChunks } = input
+  const { provider, gameState, system, recentHistory, ragChunks, language } = input
 
-  const systemPrompt = buildDmSystemPrompt(system, gameState)
+  const systemPrompt = buildDmSystemPrompt(system, gameState, language)
 
   const contextAddition = ragChunks.length > 0
     ? `\n\nRELEVANT MODULE CONTENT:\n${ragChunks.join('\n---\n')}`
