@@ -29,6 +29,11 @@ export function PartyPanel({ party, onIntervene }: PartyPanelProps) {
           <div className="party-card-info">
             {char.role} · AC {char.ac}
           </div>
+          {(char.stats.str !== undefined) && (
+            <div className="party-card-stats">
+              STR {char.stats.str} · DEX {char.stats.dex} · CON {char.stats.con} · INT {char.stats.int} · WIS {char.stats.wis} · CHA {char.stats.cha}
+            </div>
+          )}
         </div>
       ))}
     </div>

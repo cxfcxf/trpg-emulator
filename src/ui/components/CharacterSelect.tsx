@@ -22,6 +22,11 @@ export function CharacterSelect({ characters, onSelect }: CharacterSelectProps) 
           >
             <h3>{char.name}</h3>
             <div className="character-role">{char.role}</div>
+            {char.stats && char.stats.str !== undefined && (
+              <div className="character-stats-line">
+                HP {char.stats.hp} · AC {char.stats.ac} · STR {char.stats.str} · DEX {char.stats.dex} · CON {char.stats.con} · INT {char.stats.int} · WIS {char.stats.wis} · CHA {char.stats.cha}
+              </div>
+            )}
             <p className="character-backstory">{char.backstory}</p>
             {char.personality && (
               <div className="character-personality">{char.personality}</div>

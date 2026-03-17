@@ -27,6 +27,7 @@
 .party-card-info { color: #888; font-size: 11px; }
 .party-hp { color: #2ecc71; }
 .party-hp-low { color: #e74c3c; }
+.party-card-stats { color: #666; font-size: 10px; margin-top: 4px; letter-spacing: 0.3px; }
 .location-panel { padding: 8px; background: rgba(255,255,255,0.03); border-radius: 4px; }
 .location-name { color: #e0e0e0; }
 .dice-tray { }
@@ -62,6 +63,7 @@
 .character-card:hover { border-color: #888; }
 .character-card-selected { border-color: #2ecc71; background: rgba(46,204,113,0.05); }
 .character-role { color: #888; font-size: 13px; }
+.character-stats-line { color: #666; font-size: 11px; margin-top: 4px; }
 .character-backstory { font-size: 13px; color: #aaa; margin-top: 8px; }
 .character-personality { font-size: 12px; color: #f1c40f; margin-top: 4px; }
 .start-btn { padding: 12px 32px; background: #2ecc71; color: #000; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
