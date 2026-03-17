@@ -46,6 +46,17 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
 
   const humanChar = engine.gameState?.party.find((c) => c.isHuman)
 
+  // Build avatar map from party characters
+  const avatarMap = useMemo(() => {
+    const map: Record<string, string> = {}
+    if (engine.gameState) {
+      for (const c of engine.gameState.party) {
+        if (c.avatar) map[c.name] = c.avatar
+      }
+    }
+    return map
+  }, [engine.gameState])
+
   if (!engine.gameState) return <div>Loading...</div>
 
   return (
@@ -56,6 +67,7 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
           waitingForHuman={engine.waitingForHuman}
           isProcessing={engine.isProcessing}
           humanCharacterName={humanChar?.name}
+          avatarMap={avatarMap}
           onSubmit={handleSubmit}
         />
       </div>

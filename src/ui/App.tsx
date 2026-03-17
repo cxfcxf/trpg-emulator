@@ -83,6 +83,11 @@ export default function App() {
         <UploadPage
           provider={provider}
           embeddingBatchSize={settings.embeddingBatchSize}
+          imageConfig={{
+            apiKey: settings.imageProvider.apiKey || settings.chatProvider.apiKey,
+            model: settings.imageProvider.model,
+            enabled: settings.imageProvider.enabled,
+          }}
           onStart={handleStart}
           onBack={() => setPage('home')}
         />

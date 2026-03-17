@@ -1,6 +1,6 @@
 const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image-preview'
 
-export async function generateSceneImage(
+async function callImageApi(
   apiKey: string,
   prompt: string,
   model?: string,
@@ -14,7 +14,7 @@ export async function generateSceneImage(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{
-          parts: [{ text: `Generate an atmospheric, painterly illustration of this TTRPG scene: ${prompt}` }],
+          parts: [{ text: prompt }],
         }],
         generationConfig: {
           responseModalities: ['IMAGE', 'TEXT'],
@@ -42,4 +42,31 @@ export async function generateSceneImage(
     console.warn('Image generation error:', err)
     return undefined
   }
+}
+
+export async function generateSceneImage(
+  apiKey: string,
+  prompt: string,
+  model?: string,
+): Promise<string | undefined> {
+  return callImageApi(
+    apiKey,
+    `Generate an atmospheric, painterly illustration of this TTRPG scene: ${prompt}`,
+    model,
+  )
+}
+
+export async function generateCharacterAvatar(
+  apiKey: string,
+  name: string,
+  role: string,
+  personality: string | undefined,
+  model?: string,
+): Promise<string | undefined> {
+  const traits = personality ? `, personality: ${personality}` : ''
+  return callImageApi(
+    apiKey,
+    `Generate a fantasy character portrait for a TTRPG character: ${name}, a ${role}${traits}. Painterly style, head and shoulders, dramatic lighting, dark background. No text.`,
+    model,
+  )
 }

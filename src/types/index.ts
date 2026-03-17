@@ -9,6 +9,7 @@ export interface Character {
   backstory: string
   personality?: string
   rawText?: string
+  avatar?: string
 }
 
 export interface CharacterState extends Character {

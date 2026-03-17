@@ -4,6 +4,11 @@
 .narrative-scroll { flex: 1; overflow-y: auto; padding: 16px; }
 .chat-bubble { margin-bottom: 16px; padding: 12px; border-left: 3px solid #888; border-radius: 0 4px 4px 0; background: rgba(255,255,255,0.03); }
 .chat-sender { font-size: 11px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.chat-bubble-body { display: flex; gap: 12px; align-items: flex-start; }
+.chat-avatar-col { flex-shrink: 0; text-align: center; width: 48px; }
+.chat-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #333; }
+.chat-avatar-name { font-size: 9px; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.3px; word-break: break-word; }
+.chat-text-col { flex: 1; min-width: 0; }
 .chat-content { font-size: 14px; line-height: 1.6; }
 .scene-image { width: 100%; max-height: 300px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
 .dice-roll-display { margin-bottom: 16px; padding: 10px; background: rgba(241,196,15,0.06); border-radius: 4px; text-align: center; }
@@ -62,6 +67,8 @@
 .character-card { padding: 16px; border: 2px solid #333; border-radius: 8px; cursor: pointer; }
 .character-card:hover { border-color: #888; }
 .character-card-selected { border-color: #2ecc71; background: rgba(46,204,113,0.05); }
+.character-card-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #333; margin-bottom: 8px; }
+.character-card-selected .character-card-avatar { border-color: #2ecc71; }
 .character-role { color: #888; font-size: 13px; }
 .character-stats-line { color: #666; font-size: 11px; margin-top: 4px; }
 .character-backstory { font-size: 13px; color: #aaa; margin-top: 8px; }

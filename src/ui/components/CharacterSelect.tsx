@@ -20,6 +20,9 @@ export function CharacterSelect({ characters, onSelect }: CharacterSelectProps) 
             className={`character-card ${selected === i ? 'character-card-selected' : ''}`}
             onClick={() => setSelected(i)}
           >
+            {char.avatar && (
+              <img className="character-card-avatar" src={char.avatar} alt={char.name} />
+            )}
             <h3>{char.name}</h3>
             <div className="character-role">{char.role}</div>
             {char.stats && char.stats.str !== undefined && (

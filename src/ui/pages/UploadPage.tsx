@@ -3,19 +3,21 @@ import type { ModuleData, Character } from '../../types'
 import type { LlmProvider } from '../../llm/types'
 import { ingestModule, type IngestionProgress } from '../../rag/ingestion'
 import { generateParty } from '../../engine/character-setup'
+import { generateCharacterAvatar } from '../../llm/image-gen'
 import { SaveManager } from '../../state/persistence'
 import { CharacterSelect } from '../components/CharacterSelect'
 
 interface UploadPageProps {
   provider: LlmProvider
   embeddingBatchSize: number
+  imageConfig?: { apiKey: string; model: string; enabled: boolean }
   onStart: (module: ModuleData, humanIndex: number, characters: Character[], saveName: string) => void
   onBack: () => void
 }
 
 type Stage = 'upload' | 'ingesting' | 'characters' | 'naming' | 'error'
 
-export function UploadPage({ provider, embeddingBatchSize, onStart, onBack }: UploadPageProps) {
+export function UploadPage({ provider, embeddingBatchSize, imageConfig, onStart, onBack }: UploadPageProps) {
   const [stage, setStage] = useState<Stage>('upload')
   const [progress, setProgress] = useState<IngestionProgress | null>(null)
   const [module, setModule] = useState<ModuleData | null>(null)
@@ -40,6 +42,18 @@ export function UploadPage({ provider, embeddingBatchSize, onStart, onBack }: Up
         chars = [...chars, ...generated]
       }
       chars = chars.slice(0, 4)
+
+      // Generate avatars in parallel for characters that don't have one
+      if (imageConfig?.enabled && imageConfig.apiKey) {
+        const avatarPromises = chars.map((c) =>
+          c.avatar
+            ? Promise.resolve(c.avatar)
+            : generateCharacterAvatar(imageConfig.apiKey, c.name, c.role, c.personality, imageConfig.model),
+        )
+        const avatars = await Promise.all(avatarPromises)
+        chars = chars.map((c, i) => avatars[i] ? { ...c, avatar: avatars[i] } : c)
+      }
+
       setCharacters(chars)
       setStage('characters')
     } catch (err) {
@@ -47,7 +61,7 @@ export function UploadPage({ provider, embeddingBatchSize, onStart, onBack }: Up
       setError(err instanceof Error ? err.message : 'Failed to generate characters')
       setStage('error')
     }
-  }, [provider])
+  }, [provider, imageConfig])
 
   const handleFileSelect = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]

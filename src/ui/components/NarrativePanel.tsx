@@ -7,6 +7,7 @@ interface NarrativePanelProps {
   waitingForHuman: boolean
   isProcessing: boolean
   humanCharacterName?: string
+  avatarMap?: Record<string, string>
   onSubmit: (message: string) => void
 }
 
@@ -15,6 +16,7 @@ export function NarrativePanel({
   waitingForHuman,
   isProcessing,
   humanCharacterName: _humanCharacterName,
+  avatarMap,
   onSubmit,
 }: NarrativePanelProps) {
   const [input, setInput] = useState('')
@@ -35,7 +37,7 @@ export function NarrativePanel({
     <div className="narrative-panel">
       <div className="narrative-scroll" ref={scrollRef}>
         {messages.map((msg) => (
-          <ChatBubble key={msg.id} message={msg} />
+          <ChatBubble key={msg.id} message={msg} avatar={msg.characterName ? avatarMap?.[msg.characterName] : undefined} />
         ))}
         {isProcessing && (
           <div className="processing-indicator">Thinking...</div>

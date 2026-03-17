@@ -8,7 +8,12 @@ const ROLE_COLORS: Record<string, string> = {
   system: '#888',
 }
 
-export function ChatBubble({ message }: { message: ChatMessage }) {
+interface ChatBubbleProps {
+  message: ChatMessage
+  avatar?: string
+}
+
+export function ChatBubble({ message, avatar }: ChatBubbleProps) {
   const color = ROLE_COLORS[message.role] ?? '#888'
 
   if (message.rollResult) {
@@ -27,10 +32,24 @@ export function ChatBubble({ message }: { message: ChatMessage }) {
           alt="Scene illustration"
         />
       )}
-      <div className="chat-sender" style={{ color }}>
-        {message.characterName ?? message.role.toUpperCase()}
+      <div className="chat-bubble-body">
+        {avatar && (
+          <div className="chat-avatar-col">
+            <img className="chat-avatar" src={avatar} alt="" />
+            <div className="chat-avatar-name" style={{ color }}>
+              {message.characterName ?? message.role.toUpperCase()}
+            </div>
+          </div>
+        )}
+        <div className="chat-text-col">
+          {!avatar && (
+            <div className="chat-sender" style={{ color }}>
+              {message.characterName ?? message.role.toUpperCase()}
+            </div>
+          )}
+          <div className="chat-content">{message.content}</div>
+        </div>
       </div>
-      <div className="chat-content">{message.content}</div>
     </div>
   )
 }
