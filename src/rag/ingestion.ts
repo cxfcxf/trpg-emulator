@@ -1,7 +1,7 @@
 import { extractTextFromPdf } from './pdf-parser'
 import { chunkPages } from './chunker'
 import type { LlmProvider } from '../llm/types'
-import type { ModuleData, Character } from '../types'
+import type { ModuleData } from '../types'
 
 export interface IngestionProgress {
   stage: 'parsing' | 'chunking' | 'embedding' | 'extracting' | 'done'
@@ -64,38 +64,6 @@ ${firstChunks.slice(0, 4000)}`
     console.warn('Failed to detect system, using defaults')
   }
 
-  // Extract characters from first ~100 chunks only (characters are near the front of modules)
-  const characters: Character[] = []
-  const chunkBatchSize = 20 // ~10 pages worth
-  const maxCharSearchChunks = Math.min(chunks.length, 100)
-  for (let i = 0; i < maxCharSearchChunks; i += chunkBatchSize) {
-    const batch = chunks.slice(i, i + chunkBatchSize)
-    const batchText = batch.map((c) => c.text).join('\n\n').slice(0, 6000)
-
-    const extractPrompt = `Extract any pre-generated player characters from this TTRPG module text.
-Return JSON: {"characters": [{"name": "...", "role": "...", "stats": {...}, "backstory": "...", "personality": "..."}]}
-Return {"characters": []} if none found.
-
-Text:
-${batchText}`
-
-    try {
-      const result = JSON.parse(
-        await provider.chat(
-          [{ role: 'user', content: extractPrompt }],
-          { jsonMode: true, temperature: 0.1 },
-        ),
-      )
-      if (result.characters?.length) {
-        characters.push(
-          ...result.characters.map((c: Character) => ({ ...c, rawText: batchText.slice(0, 500) })),
-        )
-      }
-    } catch {
-      console.warn(`Failed to extract characters from batch at chunk ${i}, skipping`)
-    }
-    onProgress?.({ stage: 'extracting', progress: (i + batch.length) / maxCharSearchChunks })
-  }
   onProgress?.({ stage: 'extracting', progress: 1 })
 
   onProgress?.({ stage: 'done', progress: 1 })
@@ -107,7 +75,7 @@ ${batchText}`
     totalPages: pages.length,
     chunks,
     vectors,
-    characters,
+    characters: [],
     createdAt: Date.now(),
   }
 }
