@@ -1,0 +1,5 @@
+export { extractTextFromPdf } from './pdf-parser'
+export { chunkPages } from './chunker'
+export { cosineSimilarity, findTopK } from './vector-store'
+export { ingestModule } from './ingestion'
+export type { IngestionProgress } from './ingestion'
