@@ -19,7 +19,7 @@ export interface Settings {
 const DEFAULT_SETTINGS: Settings = {
   chatProvider: { provider: 'gemini', apiKey: '', chatModel: 'gemini-2.5-flash' },
   embeddingProvider: { provider: 'gemini', apiKey: '', embeddingModel: 'gemini-embedding-001' },
-  imageProvider: { apiKey: '', model: 'gemini-3.1-flash-image-preview', enabled: true },
+  imageProvider: { apiKey: '', model: 'gemini-3.1-flash-image-preview', enabled: false },
   autoSaveInterval: 1,
   embeddingBatchSize: 50,
   language: '中文',

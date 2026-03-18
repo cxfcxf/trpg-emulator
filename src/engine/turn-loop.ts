@@ -14,6 +14,7 @@ interface TurnInput {
   ragChunks: string[]
   language?: string
   imageConfig?: { apiKey: string; model: string; enabled: boolean }
+  imagedLocations?: Set<string>
 }
 
 interface TurnResult {
@@ -45,10 +46,13 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     timestamp: Date.now(),
   })
 
-  // 2. Start image generation in parallel (non-blocking)
+  // 2. Start image generation in parallel (only for new locations)
   const imgCfg = input.imageConfig
-  const imagePromise = dmResponse.imagePrompt && imgCfg?.enabled && imgCfg.apiKey
-    ? generateSceneImage(imgCfg.apiKey, dmResponse.imagePrompt, imgCfg.model)
+  const newLocation = dmResponse.stateUpdates?.find((u) => u.type === 'setLocation')
+  const locationAlreadyImaged = newLocation && input.imagedLocations?.has((newLocation as { location: string }).location)
+  const shouldGenerateImage = dmResponse.imagePrompt && imgCfg?.enabled && imgCfg.apiKey && !locationAlreadyImaged
+  const imagePromise = shouldGenerateImage
+    ? generateSceneImage(imgCfg!.apiKey, dmResponse.imagePrompt!, imgCfg!.model)
     : Promise.resolve(undefined)
 
   // 3. Resolve any roll requests

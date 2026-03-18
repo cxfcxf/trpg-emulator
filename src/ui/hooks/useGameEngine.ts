@@ -30,6 +30,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
   const chatHistoryRef = useRef<ChatMessage[]>([])
   const saveManager = useRef(new SaveManager())
   const saveIdRef = useRef<string | null>(null)
+  const imagedLocationsRef = useRef<Set<string>>(new Set())
 
   const startGame = useCallback((gameState: GameState, saveId: string, existingHistory: ChatMessage[] = []) => {
     saveIdRef.current = saveId
@@ -93,7 +94,16 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         ragChunks,
         language,
         imageConfig,
+        imagedLocations: imagedLocationsRef.current,
       })
+
+      // Track locations that got images so we don't regenerate
+      if (result.newState.currentLocation) {
+        const dmMsg = result.messages.find((m) => m.role === 'dm' && m.sceneImage)
+        if (dmMsg) {
+          imagedLocationsRef.current.add(result.newState.currentLocation)
+        }
+      }
 
       const newHistory = [...chatHistory, ...result.messages]
 
