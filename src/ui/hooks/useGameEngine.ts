@@ -31,6 +31,8 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
   const saveManager = useRef(new SaveManager())
   const saveIdRef = useRef<string | null>(null)
   const imagedLocationsRef = useRef<Set<string>>(new Set())
+  const autoPlayRef = useRef(false)
+  const [autoPlay, setAutoPlay] = useState(false)
 
   const startGame = useCallback((gameState: GameState, saveId: string, existingHistory: ChatMessage[] = []) => {
     saveIdRef.current = saveId
@@ -95,6 +97,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         language,
         imageConfig,
         imagedLocations: imagedLocationsRef.current,
+        autoPlay: autoPlayRef.current,
       })
 
       // Track locations that got images so we don't regenerate
@@ -123,9 +126,14 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         gameState: result.newState,
         chatHistory: newHistory,
         isProcessing: false,
-        waitingForHuman: result.waitingForHuman,
+        waitingForHuman: result.waitingForHuman && !autoPlayRef.current,
         error: null,
       })
+
+      // Auto-play: schedule next turn if still enabled
+      if (autoPlayRef.current) {
+        setTimeout(() => runTurn(), 500)
+      }
     } catch (err) {
       setState((s) => ({
         ...s,
@@ -135,5 +143,14 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
     }
   }, [module, provider, language, imageConfig])
 
-  return { ...state, startGame, runTurn }
+  const toggleAutoPlay = useCallback((enabled: boolean) => {
+    autoPlayRef.current = enabled
+    setAutoPlay(enabled)
+    // If enabling and currently waiting for human, kick off a turn
+    if (enabled && !state.isProcessing) {
+      setTimeout(() => runTurn(), 100)
+    }
+  }, [runTurn, state.isProcessing])
+
+  return { ...state, startGame, runTurn, autoPlay, toggleAutoPlay }
 }

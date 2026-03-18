@@ -15,6 +15,7 @@ interface TurnInput {
   language?: string
   imageConfig?: { apiKey: string; model: string; enabled: boolean }
   imagedLocations?: Set<string>
+  autoPlay?: boolean
 }
 
 interface TurnResult {
@@ -74,11 +75,11 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     state = applyUpdates(state, dmResponse.stateUpdates)
   }
 
-  // 5. AI players act sequentially (like a real TTRPG turn order), skip human
+  // 5. Players act sequentially (like a real TTRPG turn order)
   let waitingForHuman = false
 
   for (const character of state.party) {
-    if (character.isHuman) {
+    if (character.isHuman && !input.autoPlay) {
       waitingForHuman = true
       continue
     }

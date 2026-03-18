@@ -85,6 +85,12 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
       )}
       <div className="game-bottom-bar">
         <span>Turn {engine.gameState.turn} · {engine.gameState.phase}</span>
+        <button
+          className={`auto-play-btn ${engine.autoPlay ? 'auto-play-active' : ''}`}
+          onClick={() => engine.toggleAutoPlay(!engine.autoPlay)}
+        >
+          {engine.autoPlay ? 'Auto: ON' : 'Auto: OFF'}
+        </button>
         <span>{module.name}</span>
         <button className="exit-btn" onClick={onExit}>Exit</button>
       </div>
