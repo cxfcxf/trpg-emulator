@@ -85,12 +85,30 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
       )}
       <div className="game-bottom-bar">
         <span>Turn {engine.gameState.turn} · {engine.gameState.phase}</span>
-        <button
-          className={`auto-play-btn ${engine.autoPlay ? 'auto-play-active' : ''}`}
-          onClick={() => engine.toggleAutoPlay(!engine.autoPlay)}
-        >
-          {engine.autoPlay ? 'Auto: ON' : 'Auto: OFF'}
-        </button>
+        <div className="bottom-bar-controls">
+          <button
+            className={`auto-play-btn ${engine.agentAuto ? 'auto-play-active' : ''}`}
+            onClick={() => engine.toggleAgentAuto(!engine.agentAuto)}
+            title="AI plays your character"
+          >
+            Agent: {engine.agentAuto ? 'ON' : 'OFF'}
+          </button>
+          <button
+            className={`auto-play-btn ${engine.turnAuto ? 'auto-play-active' : ''}`}
+            onClick={() => engine.toggleTurnAuto(!engine.turnAuto)}
+            title="Automatically advance turns"
+          >
+            Auto Turn: {engine.turnAuto ? 'ON' : 'OFF'}
+          </button>
+          {!engine.turnAuto && !engine.isProcessing && !engine.waitingForHuman && (
+            <button
+              className="next-turn-btn"
+              onClick={() => engine.runTurn()}
+            >
+              Next Turn
+            </button>
+          )}
+        </div>
         <span>{module.name}</span>
         <button className="exit-btn" onClick={onExit}>Exit</button>
       </div>

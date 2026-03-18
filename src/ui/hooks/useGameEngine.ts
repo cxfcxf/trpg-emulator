@@ -31,8 +31,10 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
   const saveManager = useRef(new SaveManager())
   const saveIdRef = useRef<string | null>(null)
   const imagedLocationsRef = useRef<Set<string>>(new Set())
-  const autoPlayRef = useRef(false)
-  const [autoPlay, setAutoPlay] = useState(false)
+  const agentAutoRef = useRef(false)
+  const turnAutoRef = useRef(false)
+  const [agentAuto, setAgentAuto] = useState(false)
+  const [turnAuto, setTurnAuto] = useState(false)
 
   const startGame = useCallback((gameState: GameState, saveId: string, existingHistory: ChatMessage[] = []) => {
     saveIdRef.current = saveId
@@ -111,7 +113,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         language,
         imageConfig,
         imagedLocations: imagedLocationsRef.current,
-        autoPlay: autoPlayRef.current,
+        autoPlay: agentAutoRef.current,
         onMessage,
       })
 
@@ -137,16 +139,18 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         })
       }
 
+      const isWaiting = result.waitingForHuman && !agentAutoRef.current
+
       setState({
         gameState: result.newState,
         chatHistory: newHistory,
         isProcessing: false,
-        waitingForHuman: result.waitingForHuman && !autoPlayRef.current,
+        waitingForHuman: isWaiting,
         error: null,
       })
 
-      // Auto-play: schedule next turn if still enabled
-      if (autoPlayRef.current) {
+      // Turn auto: if not waiting for human input, auto-advance to next turn
+      if (turnAutoRef.current && !isWaiting) {
         setTimeout(() => runTurn(), 500)
       }
     } catch (err) {
@@ -158,14 +162,19 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
     }
   }, [module, provider, language, imageConfig])
 
-  const toggleAutoPlay = useCallback((enabled: boolean) => {
-    autoPlayRef.current = enabled
-    setAutoPlay(enabled)
-    // If enabling and currently waiting for human, kick off a turn
+  const toggleAgentAuto = useCallback((enabled: boolean) => {
+    agentAutoRef.current = enabled
+    setAgentAuto(enabled)
+  }, [])
+
+  const toggleTurnAuto = useCallback((enabled: boolean) => {
+    turnAutoRef.current = enabled
+    setTurnAuto(enabled)
+    // If enabling and not currently processing, kick off next turn
     if (enabled && !state.isProcessing) {
       setTimeout(() => runTurn(), 100)
     }
   }, [runTurn, state.isProcessing])
 
-  return { ...state, startGame, runTurn, autoPlay, toggleAutoPlay }
+  return { ...state, startGame, runTurn, agentAuto, turnAuto, toggleAgentAuto, toggleTurnAuto }
 }

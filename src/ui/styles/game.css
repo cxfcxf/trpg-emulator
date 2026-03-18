@@ -56,8 +56,10 @@
 .intervene-btn { margin-top: auto; padding: 8px; background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); border-radius: 4px; color: #e74c3c; font-weight: bold; cursor: pointer; text-align: center; }
 .intervene-subtitle { display: block; color: #888; font-size: 10px; font-weight: normal; }
 .game-bottom-bar { grid-column: 1 / -1; padding: 8px 16px; border-top: 1px solid #222; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #666; }
+.bottom-bar-controls { display: flex; gap: 6px; align-items: center; }
 .auto-play-btn { background: none; border: 1px solid #444; color: #888; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; }
 .auto-play-active { border-color: #f1c40f; color: #f1c40f; background: rgba(241,196,15,0.1); }
+.next-turn-btn { background: #2ecc71; border: none; color: #000; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: bold; }
 .exit-btn { background: none; border: 1px solid #444; color: #888; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
 .save-list { display: flex; flex-direction: column; gap: 8px; }
 .save-card { padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid #333; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
