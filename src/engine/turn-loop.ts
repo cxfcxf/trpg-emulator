@@ -74,9 +74,8 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     state = applyUpdates(state, dmResponse.stateUpdates)
   }
 
-  // 5. AI players act (skip human)
+  // 5. AI players act sequentially (like a real TTRPG turn order), skip human
   let waitingForHuman = false
-  const playerPromises: Promise<void>[] = []
 
   for (const character of state.party) {
     if (character.isHuman) {
@@ -84,8 +83,8 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
       continue
     }
 
-    playerPromises.push(
-      callPlayerAgent({
+    try {
+      const playerResponse = await callPlayerAgent({
         provider,
         character,
         gameState: state,
@@ -93,36 +92,32 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
         recentHistory: [...chatHistory, ...newMessages],
         language,
       })
-        .then((playerResponse) => {
-          let content = playerResponse.action
-          if (playerResponse.dialogue) {
-            content += ` "${playerResponse.dialogue}"`
-          }
-          newMessages.push({
-            id: crypto.randomUUID(),
-            role: 'player',
-            characterName: character.name,
-            content,
-            timestamp: Date.now(),
-          })
-        })
-        .catch(() => {
-          newMessages.push({
-            id: crypto.randomUUID(),
-            role: 'player',
-            characterName: character.name,
-            content: `(${character.name} hesitates)`,
-            timestamp: Date.now(),
-          })
-        }),
-    )
+
+      let content = playerResponse.action
+      if (playerResponse.dialogue) {
+        content += ` "${playerResponse.dialogue}"`
+      }
+
+      newMessages.push({
+        id: crypto.randomUUID(),
+        role: 'player',
+        characterName: character.name,
+        content,
+        timestamp: Date.now(),
+      })
+    } catch {
+      newMessages.push({
+        id: crypto.randomUUID(),
+        role: 'player',
+        characterName: character.name,
+        content: `(${character.name} hesitates)`,
+        timestamp: Date.now(),
+      })
+    }
   }
 
-  // Wait for all AI players AND image generation in parallel
-  const [sceneImage] = await Promise.all([
-    imagePromise,
-    ...playerPromises,
-  ])
+  // Wait for image generation (was running in parallel with player actions)
+  const sceneImage = await imagePromise
 
   // Attach image to DM message if generated
   if (sceneImage) {
