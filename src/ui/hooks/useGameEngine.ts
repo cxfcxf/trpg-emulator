@@ -88,6 +88,20 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         ragChunks = topK.map((r) => module.chunks[r.index].text)
       }
 
+      // Stream messages to UI as they arrive
+      const streamedHistory = [...chatHistory]
+      const onMessage = (msg: ChatMessage) => {
+        // Check if message already exists (re-emit for image update)
+        const existingIdx = streamedHistory.findIndex((m) => m.id === msg.id)
+        if (existingIdx >= 0) {
+          streamedHistory[existingIdx] = msg
+        } else {
+          streamedHistory.push(msg)
+        }
+        chatHistoryRef.current = [...streamedHistory]
+        setState((s) => ({ ...s, chatHistory: [...streamedHistory] }))
+      }
+
       const result = await resolveTurn({
         provider,
         gameState,
@@ -98,6 +112,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         imageConfig,
         imagedLocations: imagedLocationsRef.current,
         autoPlay: autoPlayRef.current,
+        onMessage,
       })
 
       // Track locations that got images so we don't regenerate
@@ -108,7 +123,7 @@ export function useGameEngine(provider: LlmProvider, module: ModuleData | null, 
         }
       }
 
-      const newHistory = [...chatHistory, ...result.messages]
+      const newHistory = [...streamedHistory]
 
       // Update refs
       gameStateRef.current = result.newState

@@ -16,6 +16,7 @@ interface TurnInput {
   imageConfig?: { apiKey: string; model: string; enabled: boolean }
   imagedLocations?: Set<string>
   autoPlay?: boolean
+  onMessage?: (message: ChatMessage) => void
 }
 
 interface TurnResult {
@@ -25,9 +26,14 @@ interface TurnResult {
 }
 
 export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
-  const { provider, system, chatHistory, ragChunks, language } = input
+  const { provider, system, chatHistory, ragChunks, language, onMessage } = input
   let state = { ...input.gameState }
   const newMessages: ChatMessage[] = []
+
+  const emit = (msg: ChatMessage) => {
+    newMessages.push(msg)
+    onMessage?.(msg)
+  }
 
   // 1. DM narrates
   const dmResponse = await callDmAgent({
@@ -39,13 +45,14 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
     language,
   })
 
-  newMessages.push({
+  const dmMessage: ChatMessage = {
     id: crypto.randomUUID(),
     role: 'dm',
     characterName: 'Dungeon Master',
     content: dmResponse.narration,
     timestamp: Date.now(),
-  })
+  }
+  emit(dmMessage)
 
   // 2. Start image generation in parallel (only for new locations)
   const imgCfg = input.imageConfig
@@ -60,7 +67,7 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
   if (dmResponse.rollRequests) {
     for (const req of dmResponse.rollRequests) {
       const result = roll(req.expression)
-      newMessages.push({
+      emit({
         id: crypto.randomUUID(),
         role: 'system',
         content: `${req.character} rolls ${req.check}: ${result.total} (${req.expression})`,
@@ -99,7 +106,7 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
         content += ` "${playerResponse.dialogue}"`
       }
 
-      newMessages.push({
+      emit({
         id: crypto.randomUUID(),
         role: 'player',
         characterName: character.name,
@@ -107,7 +114,7 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
         timestamp: Date.now(),
       })
     } catch {
-      newMessages.push({
+      emit({
         id: crypto.randomUUID(),
         role: 'player',
         characterName: character.name,
@@ -122,10 +129,8 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
 
   // Attach image to DM message if generated
   if (sceneImage) {
-    const dmMessage = newMessages.find((m) => m.role === 'dm')
-    if (dmMessage) {
-      dmMessage.sceneImage = sceneImage
-    }
+    dmMessage.sceneImage = sceneImage
+    onMessage?.(dmMessage) // Re-emit to trigger UI update with image
   }
 
   state = { ...state, turn: state.turn + 1 }
