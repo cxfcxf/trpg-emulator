@@ -2,6 +2,7 @@ import { useEffect, useCallback, useMemo, useState, useRef } from 'react'
 import type { GameState, ModuleData, RollResult, ChatMessage } from '../../types'
 import type { LlmProvider } from '../../llm/types'
 import { useGameEngine } from '../hooks/useGameEngine'
+import { useSettings } from '../hooks/useSettings'
 import { NarrativePanel } from '../components/NarrativePanel'
 import { Sidebar } from '../components/Sidebar'
 
@@ -57,17 +58,35 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
     return map
   }, [engine.gameState])
 
+  // Find the latest scene image from chat history
+  const latestSceneImage = useMemo(() => {
+    for (let i = engine.chatHistory.length - 1; i >= 0; i--) {
+      if (engine.chatHistory[i].sceneImage) return engine.chatHistory[i].sceneImage
+    }
+    return null
+  }, [engine.chatHistory])
+
+  // Font size control
+  const { settings, setSettings } = useSettings()
+  const fontSize = settings.chatFontSize ?? 14
+
   if (!engine.gameState) return <div>Loading...</div>
 
   return (
     <div className="game-layout">
       <div className="game-main">
+        {latestSceneImage && (
+          <div className="scene-banner">
+            <img src={latestSceneImage} alt="Scene" className="scene-banner-img" />
+          </div>
+        )}
         <NarrativePanel
           messages={engine.chatHistory}
           waitingForHuman={engine.waitingForHuman}
           isProcessing={engine.isProcessing}
           humanCharacterName={humanChar?.name}
           avatarMap={avatarMap}
+          fontSize={fontSize}
           onSubmit={handleSubmit}
         />
       </div>
@@ -108,6 +127,11 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
               Next Turn
             </button>
           )}
+        </div>
+        <div className="font-size-controls">
+          <button className="font-size-btn" onClick={() => setSettings({ chatFontSize: Math.max(10, fontSize - 2) })}>A-</button>
+          <span className="font-size-label">{fontSize}px</span>
+          <button className="font-size-btn" onClick={() => setSettings({ chatFontSize: Math.min(24, fontSize + 2) })}>A+</button>
         </div>
         <span>{module.name}</span>
         <button className="exit-btn" onClick={onExit}>Exit</button>

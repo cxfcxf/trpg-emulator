@@ -8,6 +8,7 @@ interface NarrativePanelProps {
   isProcessing: boolean
   humanCharacterName?: string
   avatarMap?: Record<string, string>
+  fontSize?: number
   onSubmit: (message: string) => void
 }
 
@@ -17,6 +18,7 @@ export function NarrativePanel({
   isProcessing,
   humanCharacterName: _humanCharacterName,
   avatarMap,
+  fontSize,
   onSubmit,
 }: NarrativePanelProps) {
   const [input, setInput] = useState('')
@@ -53,7 +55,7 @@ export function NarrativePanel({
 
   return (
     <div className="narrative-panel">
-      <div className="narrative-scroll" ref={scrollRef} onScroll={handleScroll}>
+      <div className="narrative-scroll" ref={scrollRef} onScroll={handleScroll} style={fontSize ? { fontSize: `${fontSize}px` } : undefined}>
         {messages.map((msg) => (
           <ChatBubble key={msg.id} message={msg} avatar={msg.characterName ? avatarMap?.[msg.characterName] : undefined} />
         ))}

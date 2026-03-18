@@ -25,13 +25,6 @@ export function ChatBubble({ message, avatar }: ChatBubbleProps) {
       className="chat-bubble"
       style={{ borderLeftColor: color }}
     >
-      {message.sceneImage && (
-        <img
-          className="scene-image"
-          src={message.sceneImage}
-          alt="Scene illustration"
-        />
-      )}
       <div className="chat-bubble-body">
         {avatar && (
           <div className="chat-avatar-col">

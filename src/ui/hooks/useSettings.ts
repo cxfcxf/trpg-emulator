@@ -14,6 +14,7 @@ export interface Settings {
   autoSaveInterval: number
   embeddingBatchSize: number
   language: string
+  chatFontSize?: number
 }
 
 const DEFAULT_SETTINGS: Settings = {
