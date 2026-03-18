@@ -100,7 +100,7 @@ export function GamePage({ provider, module, initialState, initialChatHistory, s
           >
             Auto Turn: {engine.turnAuto ? 'ON' : 'OFF'}
           </button>
-          {!engine.turnAuto && !engine.isProcessing && !engine.waitingForHuman && (
+          {!engine.turnAuto && !engine.isProcessing && (engine.agentAuto || !engine.waitingForHuman) && (
             <button
               className="next-turn-btn"
               onClick={() => engine.runTurn()}
