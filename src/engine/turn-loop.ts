@@ -54,10 +54,11 @@ export async function resolveTurn(input: TurnInput): Promise<TurnResult> {
   }
   emit(dmMessage)
 
-  // 2. Start image generation in parallel (only for new locations)
+  // 2. Start image generation in parallel (only once per location)
   const imgCfg = input.imageConfig
-  const newLocation = dmResponse.stateUpdates?.find((u) => u.type === 'setLocation')
-  const locationAlreadyImaged = newLocation && input.imagedLocations?.has((newLocation as { location: string }).location)
+  const locationUpdate = dmResponse.stateUpdates?.find((u) => u.type === 'setLocation')
+  const effectiveLocation = locationUpdate ? (locationUpdate as { location: string }).location : state.currentLocation
+  const locationAlreadyImaged = input.imagedLocations?.has(effectiveLocation)
   const shouldGenerateImage = dmResponse.imagePrompt && imgCfg?.enabled && imgCfg.apiKey && !locationAlreadyImaged
   const imagePromise = shouldGenerateImage
     ? generateSceneImage(imgCfg!.apiKey, dmResponse.imagePrompt!, imgCfg!.model)
