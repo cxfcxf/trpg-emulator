@@ -64,13 +64,14 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
 
       <section className="settings-section">
         <h3>Image Generation</h3>
-        <label style={{ fontSize: '0.85rem', color: '#aaa', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <label style={{ fontSize: '0.85rem', color: '#aaa', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
           <input
             type="checkbox"
             checked={settings.imageProvider.enabled}
             onChange={(e) => setSettings({
               imageProvider: { ...settings.imageProvider, enabled: e.target.checked },
             })}
+            style={{ width: 'auto' }}
           />
           Enable scene image generation
         </label>
